@@ -1,59 +1,85 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🚀 DevOps Lab Dashboard & AI Evaluator
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sebuah platform pembelajaran DevOps & Sysadmin personal yang dilengkapi dengan **AI Evaluator**. Proyek ini memungkinkan pengguna untuk belajar melalui skenario praktik (hands-on lab) dan dievaluasi secara otomatis oleh AI (menggunakan model seperti Gemini/Groq via API).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ✨ Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- 🤖 **AI-Powered Evaluation**: Integrasi dengan `9router` (OpenAI-compatible endpoint) untuk secara dinamis menghasilkan studi kasus praktik dari sebuah materi dan mengevaluasi jawaban user (memberikan skor 0-100, breakdown kriteria lulus/gagal, dan feedback natural).
+- ✍️ **Markdown Editor Terintegrasi**: Tulis materi dengan mudah menggunakan CodeMirror dengan *live preview* (Github-flavored markdown & syntax highlighting).
+- 🧩 **Arsitektur Zero-Trust (Tailscale)**: Dirancang untuk berjalan di private homelab (Proxmox). Aplikasi ini dapat diakses dan menerima payload dari *AI Agent* CLI eksternal (Hermes) via Tailscale network tanpa memerlukan public authentication.
+- 🎨 **UI/UX Modern (Dark Theme)**: Antarmuka yang bersih, responsif, dan didesain khusus (custom CSS/Blade) dengan nuansa terminal dan developer tools.
+- 🗄️ **Database Optimization**: Menggunakan PostgreSQL dengan struktur data JSONB & GIN Index untuk performa logging hasil evaluasi AI.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 🛠️ Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Framework**: Laravel 13 (PHP 8.5)
+- **Database**: PostgreSQL (menggunakan relasi Eloquent & GIN Index)
+- **Frontend**: Blade Templates, Vanilla CSS (Custom CSS Variables), Inter & JetBrains Mono Fonts
+- **Markdown & Editor**: League CommonMark, CodeMirror, Highlight.js, Marked.js
+- **AI Integration**: Custom Service (`NineRouterService`) menggunakan Laravel HTTP Client untuk request non-streaming terstruktur ke OpenAI-compatible endpoints.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 🏗️ Arsitektur Aplikasi
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+┌─────────────────────────────────────┐
+│  Laptop (User / AI Agent 'Hermes')  │
+│  • Hermes generate materi dari CLI  │
+│  • HTTP POST materi ke Dashboard    │
+│  • User akses UI Dashboard          │
+└──────────────────┬──────────────────┘
+                   │ (Jaringan Tailscale)
+                   ▼
+┌─────────────────────────────────────┐
+│  Homelab Server                     │
+│  • Laravel 13 (Dashboard App)       │
+│  • PostgreSQL                       │
+│  • 9router (Local AI Gateway)       │
+└─────────────────────────────────────┘
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+1. **Dashboard & Baca Materi**: User membaca materi dan mengklik tombol "Mulai Tes".
+2. **Generate Tes**: Laravel mengirim instruksi ke *9router* untuk membaca materi dan meracik sebuah studi kasus *sysadmin* unik beserta 3-6 kriteria kelulusan rahasia.
+3. **Praktik**: User menyelesaikan kasus di server Proxmox, lalu menulis langkah/perintah penyelesaiannya di textarea dashboard.
+4. **AI Evaluation**: Jawaban user dikirim kembali ke *9router* untuk dinilai berdasarkan kriteria rahasia. AI akan mengembalikan JSON berisi skor, status tiap kriteria (✅/❌), dan saran perbaikan jika ada kesalahan.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 🚀 Cara Menjalankan Project (Local Development)
 
-## Code of Conduct
+1. **Clone & Install Dependencies**
+   ```bash
+   git clone https://github.com/username/dashboard-app.git
+   cd dashboard-app
+   composer install
+   npm install
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+2. **Environment Variables**
+   Salin `.env.example` ke `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+   Atur koneksi database (PostgreSQL) dan masukkan `NINEROUTER_API_KEY` (API Key untuk gateway AI Anda).
 
-## Security Vulnerabilities
+3. **Database Migration**
+   ```bash
+   php artisan migrate
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+4. **Jalankan Aplikasi**
+   ```bash
+   composer run dev
+   # Aplikasi akan berjalan dan aset Vite dikompilasi (hot-reload aktif)
+   ```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# dashboard_app
+## 📝 Lisensi
+
+Proyek ini adalah *open-source* dan tersedia di bawah Lisensi [MIT](https://opensource.org/licenses/MIT).

@@ -1,0 +1,33 @@
+name: Deploy to Proxmox
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: 1. Tarik Pembaruan Kode
+        run: |
+          cd /opt/dashboard-app
+          git pull https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git main
+
+      - name: 2. Instal Dependensi Composer (Backend)
+        run: docker exec dashboard_app composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
+
+      - name: 3. Kompilasi Aset Frontend (Menggunakan Docker)
+        run: |
+          cd /opt/dashboard-app
+          # Menggunakan container node sementara agar server host tidak perlu diinstall Node.js
+          docker run --rm -v $(pwd):/app -w /app node:22-alpine sh -c "npm install && npm run build"
+
+      - name: 4. Eksekusi Migrasi Database
+        run: docker exec dashboard_app php artisan migrate --force
+
+      - name: 5. Manajemen Cache
+        run: |
+          docker exec dashboard_app php artisan optimize:clear
+          docker exec dashboard_app php artisan optimize
