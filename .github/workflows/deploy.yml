@@ -16,18 +16,29 @@ jobs:
           git pull https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git main
 
       - name: 2. Instal Dependensi Composer (Backend)
-        run: docker exec dashboard_app composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
-
+        run: |
+          # Eksekusi sebagai root di dalam container agar pasti memiliki akses tulis
+          docker exec -u root dashboard_app composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
+          
       - name: 3. Kompilasi Aset Frontend (Menggunakan Docker)
         run: |
           cd /opt/dashboard-app
-          # Menggunakan container node sementara agar server host tidak perlu diinstall Node.js
           docker run --rm -v $(pwd):/app -w /app node:22-alpine sh -c "npm install && npm run build"
 
       - name: 4. Eksekusi Migrasi Database
-        run: docker exec dashboard_app php artisan migrate --force
+        run: docker exec -u root dashboard_app php artisan migrate --force
 
       - name: 5. Manajemen Cache
         run: |
-          docker exec dashboard_app php artisan optimize:clear
-          docker exec dashboard_app php artisan optimize
+          docker exec -u root dashboard_app php artisan optimize:clear
+          docker exec -u root dashboard_app php artisan optimize
+
+      - name: 6. Kembalikan Hak Akses ke Runner
+        run: |
+          # Pastikan semua file (termasuk folder vendor & cache yang baru dibuat) 
+          # kembali menjadi milik user runner agar git pull selanjutnya tidak error.
+          sudo chown -R $USER:$USER /opt/dashboard-app
+          
+          # Folder storage & bootstrap/cache harus bisa ditulisi oleh web server (www-data di dalam container)
+          # Karena PUID diatur ke 1000, kita beri akses 775 agar user dan group bisa menulis
+          sudo chmod -R 775 /opt/dashboard-app/storage /opt/dashboard-app/bootstrap/cache
