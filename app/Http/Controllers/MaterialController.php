@@ -49,11 +49,20 @@ class MaterialController extends Controller
             'konten' => ['required', 'string'],
         ]);
 
-        $module->materials()->create([
-            'judul' => $validated['judul'],
-            'konten' => $validated['konten'],
-            'dibuat_oleh' => 'manual',
-        ]);
+        // Hapus duplikat jika ada (agar updateOrCreate tidak bingung)
+        if ($module->materials()->count() > 1) {
+            $latestId = $module->materials()->latest()->first()->id;
+            $module->materials()->where('id', '!=', $latestId)->delete();
+        }
+
+        $module->materials()->updateOrCreate(
+            [],
+            [
+                'judul' => $validated['judul'],
+                'konten' => $validated['konten'],
+                'dibuat_oleh' => 'manual',
+            ]
+        );
 
         return redirect()->route('materials.show', [$path, $module])
             ->with('success', 'Materi berhasil disimpan!');
@@ -97,6 +106,12 @@ class MaterialController extends Controller
             'konten' => ['required', 'string'],
             'dibuat_oleh' => ['sometimes', 'string', 'max:100'],
         ]);
+
+        // Hapus duplikat jika ada (agar updateOrCreate tidak bingung dengan ID lama)
+        if ($module->materials()->count() > 1) {
+            $latestId = $module->materials()->latest()->first()->id;
+            $module->materials()->where('id', '!=', $latestId)->delete();
+        }
 
         $material = $module->materials()->updateOrCreate(
             [],
