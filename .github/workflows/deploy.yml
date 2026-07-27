@@ -16,7 +16,11 @@ jobs:
           git pull https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git main
 
       - name: 2. Perbaiki Hak Akses File (Sesuai QR-Absensi)
-        run: docker exec -u root dashboard_app chown -R www-data:www-data /var/www/html
+        run: |
+          # Jangan ubah seluruh /var/www/html agar folder .git tidak berubah pemiliknya.
+          # Cukup ubah folder yang butuh akses tulis oleh Laravel.
+          docker exec -u root dashboard_app mkdir -p /var/www/html/vendor
+          docker exec -u root dashboard_app chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/vendor
 
       - name: 3. Instal Dependensi Composer (Backend)
         run: docker exec dashboard_app composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
