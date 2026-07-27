@@ -102,10 +102,21 @@ function updatePreview() {
 
 editor.on('change', updatePreview);
 
-// Sync textarea sebelum submit
+// Sync textarea sebelum submit (Anti-AI Wipes)
 document.getElementById('material-form').addEventListener('submit', () => {
-    if (document.getElementById('md-editor').style.display === 'none') {
-        editor.save();
+    const textarea = document.getElementById('md-editor');
+    if (textarea.style.display === 'none') {
+        // Jika AI menyuntikkan teks ke textarea tersembunyi, jangan di-overwrite oleh CodeMirror yang kosong
+        const cmContent = editor.getValue().trim();
+        const taContent = textarea.value.trim();
+        
+        if (cmContent === '' && taContent !== '') {
+            // Biarkan value textarea apa adanya (AI mode tanpa klik tombol)
+            console.log("AI Injection detected. Bypassing CodeMirror save.");
+        } else {
+            // Perilaku normal manusia
+            editor.save();
+        }
     }
 });
 

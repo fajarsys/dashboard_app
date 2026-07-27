@@ -95,10 +95,21 @@ function updatePreview() {
 }
 
 editor.on('change', updatePreview);
-updatePreview(); // Sync textarea sebelum submit
+// Sync textarea sebelum submit (Anti-AI Wipes)
 document.getElementById('material-form').addEventListener('submit', () => {
-    if (document.getElementById('md-editor').style.display === 'none') {
-        editor.save();
+    const textarea = document.getElementById('md-editor');
+    if (textarea.style.display === 'none') {
+        const cmContent = editor.getValue().trim();
+        const taContent = textarea.value.trim();
+        
+        // Dalam mode edit, kita cek perbedaan ekstrim: jika CodeMirror belum diubah
+        // tapi textarea nilainya berubah drastis oleh AI, kita pakai textarea.
+        // Paling aman: jangan overwrite jika AI menyuntikkan sesuatu secara paksa.
+        if (cmContent !== taContent && taContent !== '') {
+            console.log("AI Injection detected. Bypassing CodeMirror save.");
+        } else {
+            editor.save();
+        }
     }
 });
 
