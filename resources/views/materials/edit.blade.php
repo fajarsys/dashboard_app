@@ -54,8 +54,11 @@
 
         <div class="editor-layout" style="margin-bottom: 1.25rem;">
             <div class="editor-panel">
-                <div class="panel-label">✏️ Editor Markdown</div>
-                <textarea id="md-editor" name="konten" style="display:none;">{{ old('konten', $material->konten) }}</textarea>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <div class="panel-label" style="margin-bottom: 0;">✏️ Editor Markdown</div>
+                    <button type="button" id="toggle-editor" class="btn" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); font-size: 0.65rem; padding: 0.2rem 0.5rem; cursor: pointer; border-radius: 4px;">🤖 Mode AI Agent</button>
+                </div>
+                <textarea id="md-editor" name="konten" style="display:none; width: 100%; height: 520px; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; font-family: monospace; resize: vertical;">{{ old('konten', $material->konten) }}</textarea>
             </div>
             <div class="preview-panel">
                 <div class="panel-label">👁️ Preview</div>
@@ -92,8 +95,40 @@ function updatePreview() {
 }
 
 editor.on('change', updatePreview);
-updatePreview(); // initial render
+updatePreview(); // Sync textarea sebelum submit
+document.getElementById('material-form').addEventListener('submit', () => {
+    if (document.getElementById('md-editor').style.display === 'none') {
+        editor.save();
+    }
+});
 
-document.getElementById('material-form').addEventListener('submit', () => editor.save());
+// Mode AI Agent (Fallback to plain textarea)
+document.getElementById('toggle-editor').addEventListener('click', function() {
+    const wrapper = editor.getWrapperElement();
+    const textarea = document.getElementById('md-editor');
+    if (wrapper.style.display !== 'none') {
+        wrapper.style.display = 'none';
+        textarea.style.display = 'block';
+        this.innerText = '✨ Mode Visual';
+        this.style.color = '#2ea043';
+        this.style.borderColor = '#2ea043';
+    } else {
+        wrapper.style.display = 'block';
+        textarea.style.display = 'none';
+        editor.setValue(textarea.value);
+        this.innerText = '🤖 Mode AI Agent';
+        this.style.color = 'var(--text-muted)';
+        this.style.borderColor = 'var(--border)';
+    }
+});
+
+// Update preview jika mengetik manual di textarea (AI Mode)
+document.getElementById('md-editor').addEventListener('input', function() {
+    if (this.style.display !== 'none') {
+        const md = this.value;
+        preview.innerHTML = md.trim() ? marked.parse(md) : '<span style="color: var(--text-muted); font-size: 0.875rem;">Preview akan muncul saat kamu mulai menulis...</span>';
+        preview.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+    }
+});
 </script>
 @endpush
