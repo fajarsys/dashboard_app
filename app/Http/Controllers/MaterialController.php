@@ -17,7 +17,7 @@ class MaterialController extends Controller
     {
         $material = $module->materials()->latest()->first();
 
-        if (!$material) {
+        if (! $material) {
             return view('materials.show', compact('path', 'module'));
         }
 
@@ -87,6 +87,8 @@ class MaterialController extends Controller
 
     /**
      * Endpoint untuk Hermes menulis materi (akses via Tailscale, tanpa auth).
+     * Menggunakan updateOrCreate agar setiap modul hanya punya satu materi aktif.
+     * Jika materi sudah ada, isinya akan diperbarui (bukan ditumpuk).
      */
     public function store(Request $request, Module $module)
     {
@@ -96,16 +98,19 @@ class MaterialController extends Controller
             'dibuat_oleh' => ['sometimes', 'string', 'max:100'],
         ]);
 
-        $material = $module->materials()->create([
-            'judul' => $validated['judul'],
-            'konten' => $validated['konten'],
-            'dibuat_oleh' => $validated['dibuat_oleh'] ?? 'hermes',
-        ]);
+        $material = $module->materials()->updateOrCreate(
+            [],
+            [
+                'judul' => $validated['judul'],
+                'konten' => $validated['konten'],
+                'dibuat_oleh' => $validated['dibuat_oleh'] ?? 'hermes',
+            ]
+        );
 
         return response()->json([
-            'message' => 'Materi berhasil disimpan.',
+            'message' => $material->wasRecentlyCreated ? 'Materi berhasil dibuat.' : 'Materi berhasil diperbarui.',
             'material_id' => $material->id,
             'url' => route('materials.show', [$module->learningPath, $module]),
-        ], 201);
+        ], $material->wasRecentlyCreated ? 201 : 200);
     }
 }
