@@ -76,7 +76,11 @@
         @error('konten') <div class="form-error" style="margin-bottom: 1rem;">{{ $message }}</div> @enderror
 
         <div style="display: flex; gap: 0.75rem;">
-            <input type="submit" class="btn btn-primary" value="💾 Simpan Materi">
+            @if(request()->has('ai_mode'))
+                <button type="submit" class="btn btn-primary" style="padding: 1rem; font-weight: bold; width: 100%;">SIMPAN MATERI</button>
+            @else
+                <button type="submit" class="btn btn-primary">💾 Simpan Materi</button>
+            @endif
             <a href="{{ route('materials.show', [$path, $module]) }}" class="btn btn-outline">Batal</a>
         </div>
     </form>
