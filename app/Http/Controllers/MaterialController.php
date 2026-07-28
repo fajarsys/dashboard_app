@@ -60,7 +60,7 @@ class MaterialController extends Controller
             [
                 'judul' => $validated['judul'],
                 'konten' => $validated['konten'],
-                'dibuat_oleh' => 'manual',
+                'dibuat_oleh' => $request->has('ai_mode') ? 'hermes' : 'manual',
             ]
         );
 

@@ -45,6 +45,9 @@
 
     <form method="POST" action="{{ route('materials.webStore', [$path, $module]) }}" id="material-form">
         @csrf
+        @if(request()->has('ai_mode'))
+            <input type="hidden" name="ai_mode" value="1">
+        @endif
 
         <div style="margin-bottom: 1rem;">
             <input type="text" name="judul" class="form-input"
