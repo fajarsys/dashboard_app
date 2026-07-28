@@ -49,7 +49,7 @@
         <div style="margin-bottom: 1rem;">
             <input type="text" name="judul" class="form-input"
                    value="{{ old('judul') }}"
-                   placeholder="Judul materi, cth: Pengenalan Linux Kernel" required>
+                   placeholder="Judul materi, cth: Pengenalan Linux Kernel">
             @error('judul') <div class="form-error">{{ $message }}</div> @enderror
         </div>
 

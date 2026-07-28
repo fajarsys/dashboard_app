@@ -49,7 +49,7 @@
         <div style="margin-bottom: 1rem;">
             <input type="text" name="judul" class="form-input"
                    value="{{ old('judul', $material->judul) }}"
-                   placeholder="Judul materi" required>
+                   placeholder="Judul materi, cth: Pengenalan Linux Kernel">
         </div>
 
         <div class="editor-layout" style="margin-bottom: 1.25rem;">
