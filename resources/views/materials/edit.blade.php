@@ -54,11 +54,16 @@
 
         <div class="editor-layout" style="margin-bottom: 1.25rem;">
             <div class="editor-panel">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                    <div class="panel-label" style="margin-bottom: 0;">✏️ Editor Markdown</div>
-                    <button type="button" id="toggle-editor" class="btn" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); font-size: 0.65rem; padding: 0.2rem 0.5rem; cursor: pointer; border-radius: 4px;">🤖 Mode AI Agent</button>
-                </div>
-                <textarea id="md-editor" name="konten" style="display:none; width: 100%; height: 520px; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; font-family: monospace; resize: vertical;">{{ old('konten', $material->konten) }}</textarea>
+                @if(request()->has('ai_mode'))
+                    <div class="panel-label">✏️ Editor Markdown (Plain AI Mode)</div>
+                    <textarea name="konten" style="width: 100%; height: 520px; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; font-family: monospace; resize: vertical;">{{ old('konten', $material->konten) }}</textarea>
+                @else
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <div class="panel-label" style="margin-bottom: 0;">✏️ Editor Markdown</div>
+                        <button type="button" id="toggle-editor" class="btn" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); font-size: 0.65rem; padding: 0.2rem 0.5rem; cursor: pointer; border-radius: 4px;">🤖 Mode AI Agent</button>
+                    </div>
+                    <textarea id="md-editor" name="konten" style="display:none; width: 100%; height: 520px; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; font-family: monospace; resize: vertical;">{{ old('konten', $material->konten) }}</textarea>
+                @endif
             </div>
             <div class="preview-panel">
                 <div class="panel-label">👁️ Preview</div>
@@ -67,7 +72,7 @@
         </div>
 
         <div style="display: flex; gap: 0.75rem;">
-            <button type="submit" class="btn btn-primary">💾 Simpan Perubahan</button>
+            <input type="submit" class="btn btn-primary" value="💾 Simpan Perubahan">
             <a href="{{ route('materials.show', [$path, $module]) }}" class="btn btn-outline">Batal</a>
         </div>
     </form>
@@ -75,6 +80,7 @@
 @endsection
 
 @push('scripts')
+@if(!request()->has('ai_mode'))
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/markdown/markdown.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -142,4 +148,5 @@ document.getElementById('md-editor').addEventListener('input', function() {
     }
 });
 </script>
+@endif
 @endpush
