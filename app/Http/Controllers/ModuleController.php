@@ -11,7 +11,9 @@ class ModuleController extends Controller
 {
     public function show(LearningPath $path)
     {
-        $modules = $path->modules()->with('materials')->get();
+        $modules = $path->modules()
+            ->with(['materials.testSession.latestAttempt'])
+            ->get();
 
         return view('modules.show', compact('path', 'modules'));
     }

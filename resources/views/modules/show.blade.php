@@ -175,7 +175,16 @@
                 <div class="progress-title">Progress</div>
                 @php
                     $total = $modules->count();
+                    $completed = $modules->filter(function ($module) {
+                        // Modul dianggap selesai jika memiliki materi dengan test attempt berstatus "lulus"
+                        return $module->materials->contains(function ($material) {
+                            return $material->testSession
+                                && $material->testSession->latestAttempt
+                                && $material->testSession->latestAttempt->status === 'lulus';
+                        });
+                    })->count();
                     $circumference = 2 * M_PI * 36;
+                    $offset = $total > 0 ? $circumference * (1 - $completed / $total) : $circumference;
                 @endphp
                 <div class="progress-ring-wrap">
                     <svg class="progress-ring" width="88" height="88" viewBox="0 0 88 88">
@@ -183,10 +192,10 @@
                         <circle class="progress-ring-fill"
                             cx="44" cy="44" r="36"
                             stroke-dasharray="{{ $circumference }}"
-                            stroke-dashoffset="{{ $circumference }}"/>
+                            stroke-dashoffset="{{ $offset }}"/>
                     </svg>
                     <div class="progress-text">
-                        <div class="progress-numbers">0/{{ $total }}</div>
+                        <div class="progress-numbers">{{ $completed }}/{{ $total }}</div>
                         <div class="progress-label">modul selesai</div>
                     </div>
                 </div>
