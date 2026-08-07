@@ -28,7 +28,7 @@ jobs:
       - name: 4. Kompilasi Aset Frontend (Menggunakan Docker)
         run: |
           cd /opt/dashboard-app
-          docker run --rm -v $(pwd):/app -w /app node:22-alpine sh -c "npm install && npm run build"
+          docker run --rm -v $(pwd):/app -w /app node:22-alpine sh -c "npm install && npx vite build"
 
       - name: 5. Eksekusi Migrasi Database
         run: docker exec dashboard_app php artisan migrate --force
