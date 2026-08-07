@@ -107,6 +107,45 @@
                     </div>
                     <p style="line-height: 1.5;">Praktikkan konfigurasi di server Proxmox kamu, lalu kembali ke sini untuk evaluasi.</p>
                 </div>
+
+                @if($material->testSession && $material->testSession->attempts->isNotEmpty())
+                    <div class="card" style="margin-top: 1rem; font-size: 0.8125rem;">
+                        <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.75rem;">
+                            📋 Riwayat Studi Kasus
+                        </div>
+
+                        {{-- Soal / Kasus --}}
+                        <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; margin-bottom: 0.75rem; line-height: 1.5; color: var(--text-muted);">
+                            <div style="font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 0.375rem;">Soal Terakhir</div>
+                            {{ Str::limit($material->testSession->kasus, 200) }}
+                        </div>
+
+                        {{-- Daftar Attempt --}}
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            @foreach($material->testSession->attempts as $attempt)
+                                <a href="{{ route('tes.result', $attempt) }}"
+                                   style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.625rem; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; text-decoration: none; color: var(--text-primary); transition: all 0.15s;"
+                                   onmouseover="this.style.borderColor='#3d444d';this.style.background='#1f2937'"
+                                   onmouseout="this.style.borderColor='';this.style.background=''">
+                                    <div>
+                                        <div style="font-weight: 500; font-size: 0.8125rem;">Percobaan #{{ $loop->iteration }}</div>
+                                        <div style="font-size: 0.7rem; color: var(--text-muted);">{{ $attempt->created_at->diffForHumans() }}</div>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <span style="font-weight: 600; font-size: 0.8125rem;">{{ $attempt->skor }}%</span>
+                                        @if($attempt->status === 'lulus')
+                                            <span class="badge badge-lulus">✓ Lulus</span>
+                                        @elseif($attempt->status === 'hampir')
+                                            <span class="badge badge-hampir">~ Hampir</span>
+                                        @else
+                                            <span class="badge badge-gagal">✕ Gagal</span>
+                                        @endif
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </aside>
         </div>
     @endif

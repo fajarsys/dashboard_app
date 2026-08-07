@@ -15,7 +15,7 @@ class MaterialController extends Controller
 {
     public function show(LearningPath $path, Module $module)
     {
-        $material = $module->materials()->latest()->first();
+        $material = $module->materials()->with('testSession.attempts')->latest()->first();
 
         if (! $material) {
             return view('materials.show', compact('path', 'module'));
