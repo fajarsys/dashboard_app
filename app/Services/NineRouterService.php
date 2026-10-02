@@ -20,7 +20,7 @@ class NineRouterService
     public function __construct()
     {
         $this->endpoint = rtrim((string) config('services.ninerouter.endpoint'), '/');
-        $this->model = (string) config('services.ninerouter.model', 'combosys');
+        $this->model = (string) config('services.ninerouter.model', 'sandbox-labs');
         $this->apiKey = (string) config('services.ninerouter.api_key');
         $this->passThreshold = (int) config('services.eval.pass_threshold', 75);
     }
@@ -54,7 +54,7 @@ PROMPT;
         $data = json_decode($content, true);
 
         if (! is_array($data) || ! isset($data['kasus'], $data['kriteria_kelulusan'])) {
-            throw new RuntimeException('Response 9router tidak valid saat generate test: '.$content);
+            throw new RuntimeException('Response 9router tidak valid saat generate test: ' . $content);
         }
 
         return $data;
@@ -87,7 +87,7 @@ Balas HANYA dengan JSON valid (tanpa markdown, tanpa teks lain) dengan format pe
 }
 PROMPT;
 
-        $kriteriaTeks = implode("\n", array_map(fn ($k, $i) => ($i + 1).". {$k}", $kriteria, array_keys($kriteria)));
+        $kriteriaTeks = implode("\n", array_map(fn($k, $i) => ($i + 1) . ". {$k}", $kriteria, array_keys($kriteria)));
 
         $userMessage = <<<MSG
 Kasus: {$kasus}
@@ -104,7 +104,7 @@ MSG;
         $data = json_decode($content, true);
 
         if (! is_array($data) || ! isset($data['skor'], $data['kriteria_hasil'])) {
-            throw new RuntimeException('Response 9router tidak valid saat evaluasi: '.$content);
+            throw new RuntimeException('Response 9router tidak valid saat evaluasi: ' . $content);
         }
 
         return $data;
@@ -120,7 +120,7 @@ MSG;
         Log::debug('[9router] Mengirim request', [
             'endpoint' => "{$this->endpoint}/chat/completions",
             'model' => $this->model,
-            'user_message_preview' => mb_substr($userMessage, 0, 200).'...',
+            'user_message_preview' => mb_substr($userMessage, 0, 200) . '...',
         ]);
 
         $response = Http::withToken($this->apiKey)
@@ -136,7 +136,7 @@ MSG;
 
         if ($response->failed()) {
             Log::error('[9router] Request gagal', ['status' => $response->status(), 'body' => $response->body()]);
-            throw new RuntimeException('9router request gagal: HTTP '.$response->status());
+            throw new RuntimeException('9router request gagal: HTTP ' . $response->status());
         }
 
         $content = $response->json('choices.0.message.content')
