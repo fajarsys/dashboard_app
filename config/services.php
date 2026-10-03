@@ -37,7 +37,7 @@ return [
 
     'ninerouter' => [
         'endpoint' => env('NINEROUTER_ENDPOINT', 'http://100.108.33.8:20128/v1'),
-        'model' => env('NINEROUTER_MODEL', 'combosys'),
+        'model' => env('NINEROUTER_MODEL', 'sandbox-labs'),
         'api_key' => env('NINEROUTER_API_KEY'),
     ],
 
