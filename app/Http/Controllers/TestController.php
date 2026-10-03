@@ -31,7 +31,7 @@ class TestController extends Controller
             );
 
             return redirect()->route('tes.show', $session);
-        } catch (RuntimeException $e) {
+        } catch (\Throwable $e) {
             return back()->withErrors(['ai' => 'AI evaluator sedang sibuk: '.$e->getMessage().'. Coba lagi dalam beberapa saat.']);
         }
     }
@@ -75,10 +75,10 @@ class TestController extends Controller
             ]);
 
             return redirect()->route('tes.result', $attempt);
-        } catch (RuntimeException $e) {
+        } catch (\Throwable $e) {
             return back()
                 ->withInput()
-                ->withErrors(['ai' => 'AI evaluator sedang sibuk. Tunggu 5 detik lalu submit lagi.']);
+                ->withErrors(['ai' => 'AI evaluator sedang sibuk: '.$e->getMessage().'. Tunggu 5 detik lalu submit lagi.']);
         }
     }
 
