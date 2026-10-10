@@ -44,7 +44,13 @@ jobs:
       - name: 6. Rollout Pod Baru
         run: |
           kubectl rollout restart deployment dashboard-app
-          kubectl rollout status deployment/dashboard-app --timeout=300s
+          if ! kubectl rollout status deployment/dashboard-app --timeout=300s; then
+            echo "=== ROLLOUT GAGAL - Diagnostik Pod ==="
+            kubectl get pods -l app=dashboard-app
+            kubectl describe pod -l app=dashboard-app | tail -40
+            kubectl logs -l app=dashboard-app --tail=30 || true
+            exit 1
+          fi
 
       - name: 7. Migrasi Database & Clear Cache
         run: |
