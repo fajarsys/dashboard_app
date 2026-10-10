@@ -8,6 +8,8 @@ on:
 jobs:
   deploy:
     runs-on: self-hosted
+    env:
+      KUBECONFIG: /tmp/kubeconfig-dashboard
 
     steps:
       - name: 1. Tarik Pembaruan Kode
@@ -23,18 +25,35 @@ jobs:
 
       - name: 4. Setup Akses K3s
         run: |
-          mkdir -p ~/.kube
-          echo "${{ secrets.KUBE_KONFIG }}" > ~/.kube/config
-          chmod 600 ~/.kube/config
+          echo "${{ secrets.KUBE_KONFIG }}" > $KUBECONFIG
+          chmod 600 $KUBECONFIG
 
-      - name: 5. Rollout Pod Baru
+      - name: 5. Tunggu K3s API Siap
+        run: |
+          echo "Menunggu K3s API siap..."
+          for i in $(seq 1 12); do
+            if kubectl get nodes > /dev/null 2>&1; then
+              echo "K3s API siap!"
+              break
+            fi
+            echo "Percobaan $i/12 - menunggu 5 detik..."
+            sleep 5
+          done
+          kubectl get nodes
+
+      - name: 6. Rollout Pod Baru
         run: |
           kubectl rollout restart deployment dashboard-app
-          kubectl rollout status deployment/dashboard-app
+          kubectl rollout status deployment/dashboard-app --timeout=120s
 
-      - name: 6. Migrasi Database & Clear Cache
+      - name: 7. Migrasi Database & Clear Cache
         run: |
           POD_NAME=$(kubectl get pods -l app=dashboard-app -o jsonpath="{.items[0].metadata.name}")
           CONTAINER_NAME=$(kubectl get pods -l app=dashboard-app -o jsonpath="{.items[0].spec.containers[0].name}")
           kubectl exec $POD_NAME -c $CONTAINER_NAME -- php artisan migrate --force
           kubectl exec $POD_NAME -c $CONTAINER_NAME -- php artisan optimize:clear
+
+      - name: 8. Bersihkan Kubeconfig
+        if: always()
+        run: |
+          rm -f $KUBECONFIG
