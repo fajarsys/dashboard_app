@@ -11,29 +11,30 @@ jobs:
 
     steps:
       - name: 1. Tarik Pembaruan Kode
+        uses: actions/checkout@v4
+
+      - name: 2. Build Docker Image (Termasuk Composer & NPM)
         run: |
-          cd /opt/dashboard-app
-          git pull https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git main
+          docker build -t 10.0.0.101:5000/dashboard-app:latest .
 
-      - name: 2. Perbaiki Hak Akses File (Sesuai QR-Absensi)
+      - name: 3. Push Image ke Local Registry
         run: |
-          # Jangan ubah seluruh /var/www/html agar folder .git tidak berubah pemiliknya.
-          # Cukup ubah folder yang butuh akses tulis oleh Laravel.
-          docker exec -u root dashboard_app mkdir -p /var/www/html/vendor
-          docker exec -u root dashboard_app chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/vendor
+          docker push 10.0.0.101:5000/dashboard-app:latest
 
-      - name: 3. Instal Dependensi Composer (Backend)
-        run: docker exec dashboard_app composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
-
-      - name: 4. Kompilasi Aset Frontend (Menggunakan Docker)
+      - name: 4. Setup Akses K3s
         run: |
-          cd /opt/dashboard-app
-          docker run --rm -v $(pwd):/app -w /app node:22-slim sh -c "rm -rf node_modules && npm install && npm run build"
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBE_KONFIG }}" > ~/.kube/config
+          chmod 600 ~/.kube/config
 
-      - name: 5. Eksekusi Migrasi Database
-        run: docker exec dashboard_app php artisan migrate --force
-
-      - name: 6. Manajemen Cache
+      - name: 5. Rollout Pod Baru
         run: |
-          docker exec dashboard_app php artisan optimize:clear
-          docker exec dashboard_app php artisan optimize
+          kubectl rollout restart deployment dashboard-app
+          kubectl rollout status deployment/dashboard-app
+
+      - name: 6. Migrasi Database & Clear Cache
+        run: |
+          POD_NAME=$(kubectl get pods -l app=dashboard-app -o jsonpath="{.items[0].metadata.name}")
+          CONTAINER_NAME=$(kubectl get pods -l app=dashboard-app -o jsonpath="{.items[0].spec.containers[0].name}")
+          kubectl exec $POD_NAME -c $CONTAINER_NAME -- php artisan migrate --force
+          kubectl exec $POD_NAME -c $CONTAINER_NAME -- php artisan optimize:clear
