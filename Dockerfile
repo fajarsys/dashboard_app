@@ -13,7 +13,7 @@ COPY --from=composer:2.7 /usr/bin/composer /usr/bin/composer
 RUN apt-get update && apt-get install -y unzip git && rm -rf /var/lib/apt/lists/*
 COPY database/ database/
 COPY composer.json composer.lock ./
-RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
+RUN composer install --no-interaction --prefer-dist --optimize-autoloader --ignore-platform-reqs --no-dev
 COPY . .
 RUN composer dump-autoload --optimize --no-dev
 
@@ -31,7 +31,7 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Ubah DocumentRoot Apache ke folder public Laravel
-ENV APACHE_DOCUMENT_ROOT /var/www/html/public
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
 RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
