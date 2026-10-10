@@ -7,7 +7,7 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Install Composer Dependencies
-FROM php:8.3-cli AS vendor
+FROM php:8.4-cli AS vendor
 WORKDIR /app
 COPY --from=composer:2.7 /usr/bin/composer /usr/bin/composer
 RUN apt-get update && apt-get install -y unzip git && rm -rf /var/lib/apt/lists/*
@@ -18,7 +18,7 @@ COPY . .
 RUN composer dump-autoload --optimize --no-scripts --no-dev
 
 # Stage 3: Final Application Image
-FROM php:8.3-apache
+FROM php:8.4-apache
 
 # Install dependencies untuk PostgreSQL dan ekstensi PHP
 RUN apt-get update && apt-get install -y \
