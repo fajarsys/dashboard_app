@@ -7,11 +7,13 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Install Composer Dependencies
-FROM composer:2.7 AS vendor
+FROM php:8.3-cli AS vendor
 WORKDIR /app
+COPY --from=composer:2.7 /usr/bin/composer /usr/bin/composer
+RUN apt-get update && apt-get install -y unzip git && rm -rf /var/lib/apt/lists/*
 COPY database/ database/
 COPY composer.json composer.lock ./
-RUN composer install --no-interaction --prefer-dist --optimize-autoloader --ignore-platform-reqs --no-dev
+RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
 COPY . .
 RUN composer dump-autoload --optimize --no-dev
 
