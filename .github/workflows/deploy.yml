@@ -54,10 +54,10 @@ jobs:
 
       - name: 7. Migrasi Database & Clear Cache
         run: |
-          POD_NAME=$(kubectl get pods -l app=dashboard-app -o jsonpath="{.items[0].metadata.name}")
-          CONTAINER_NAME=$(kubectl get pods -l app=dashboard-app -o jsonpath="{.items[0].spec.containers[0].name}")
-          kubectl exec $POD_NAME -c $CONTAINER_NAME -- php artisan migrate --force
-          kubectl exec $POD_NAME -c $CONTAINER_NAME -- php artisan optimize:clear
+          POD_NAME=$(kubectl get pods -l app=dashboard-app --field-selector=status.phase=Running -o jsonpath="{.items[0].metadata.name}")
+          echo "Menjalankan migrasi di pod: $POD_NAME"
+          kubectl exec $POD_NAME -- php artisan migrate --force
+          kubectl exec $POD_NAME -- php artisan optimize:clear
 
       - name: 8. Bersihkan Kubeconfig
         if: always()
