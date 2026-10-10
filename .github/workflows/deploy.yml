@@ -44,7 +44,7 @@ jobs:
       - name: 6. Rollout Pod Baru
         run: |
           kubectl rollout restart deployment dashboard-app
-          kubectl rollout status deployment/dashboard-app --timeout=120s
+          kubectl rollout status deployment/dashboard-app --timeout=300s
 
       - name: 7. Migrasi Database & Clear Cache
         run: |
