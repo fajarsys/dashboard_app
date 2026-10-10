@@ -13,9 +13,9 @@ COPY --from=composer:2.7 /usr/bin/composer /usr/bin/composer
 RUN apt-get update && apt-get install -y unzip git && rm -rf /var/lib/apt/lists/*
 COPY database/ database/
 COPY composer.json composer.lock ./
-RUN composer install --no-interaction --prefer-dist --optimize-autoloader --ignore-platform-reqs --no-dev
+RUN composer install --no-interaction --prefer-dist --optimize-autoloader --ignore-platform-reqs --no-scripts --no-dev
 COPY . .
-RUN composer dump-autoload --optimize --no-dev
+RUN composer dump-autoload --optimize --no-scripts --no-dev
 
 # Stage 3: Final Application Image
 FROM php:8.3-apache
